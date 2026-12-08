@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ subject.subject_code }} · UniTrack{% endblock %}
+{% block page_title %}Class details{% endblock %}
+{% block content %}
+<div class="page-heading">
+ <div><p class="eyebrow">CLASS DETAILS</p><h1>{{ subject.subject_code }} · {{ subject.subject_name }}</h1><p class="text-muted">{{ subject.program }} · Year {{ subject.year_level }} · {{ subject.schedule }} · {{ subject.room }}</p></div>
+ <a class="btn btn-primary" href="{% url 'academics:edit' subject.pk %}">Edit class</a>
+</div>
+<div class="panel mb-4">
+ <h2 class="h5">Student invitation link</h2>
+ <p class="text-muted">Share this link with your students. They can create an account and request to join this class.</p>
+ <div class="input-group"><input class="form-control" id="inviteLink" value="{{ invite_url }}" readonly><button class="btn btn-outline-primary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('inviteLink').value).then(()=>this.innerText='Copied!')">Copy link</button></div>
+</div>
+<div class="row g-4">
+ <div class="col-lg-6"><div class="panel"><div class="panel-head"><div><h2>Pending requests</h2><p>{{ pending|length }} request(s) awaiting review</p></div></div>
+ {% for e in pending %}<div class="watch-row"><div><strong>{{ e.student.full_name }}</strong><small>{{ e.student.student_id }} · {{ e.student.program }} · {{ e.student.section }}</small></div><div class="d-flex gap-2"><form method="post" action="{% url 'academics:decision' subject.pk e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><button class="btn btn-sm btn-success">Approve</button></form><form method="post" action="{% url 'academics:decision' subject.pk e.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger">Reject</button></form></div></div>{% empty %}<div class="empty-state">No pending requests.</div>{% endfor %}
+ </div></div>
+ <div class="col-lg-6"><div class="panel"><div class="panel-head"><div><h2>Approved students</h2><p>{{ students|length }} student(s)</p></div></div>
+ {% for s in students %}<div class="watch-row"><div><strong>{{ s.full_name }}</strong><small>{{ s.student_id }} · {{ s.program }} · {{ s.section }}</small></div></div>{% empty %}<div class="empty-state">No approved students yet.</div>{% endfor %}
+ </div></div>
+</div>
+{% endblock %}
